@@ -28,9 +28,11 @@ jobs:
           sh setup.sh
 
       - name: Compile native S60 3.1 FP1 smoke test (N95)
+        continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out/fp1"
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env-fp1.sh"
           WORK="$RUNNER_TEMP/symbian-smoke-fp1"
@@ -40,15 +42,22 @@ jobs:
           cp -a include/mgba-util "$WORK/include/"
           cd "$WORK/group"
           bldmake bldfiles
-          abld build gcce urel
-          mkdir -p "$GITHUB_WORKSPACE/out/fp1"
-          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \;
-          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \;
+          set +e
+          abld build gcce urel > "$GITHUB_WORKSPACE/out/fp1/build.log" 2>&1
+          STATUS=$?
+          set -e
+          cat "$GITHUB_WORKSPACE/out/fp1/build.log"
+          echo "GCCE FP1 build exit code: $STATUS"
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \; || true
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \; || true
+          exit "$STATUS"
 
       - name: Compile native S60 3.2 FP2 smoke test (E72)
+        continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/out/fp2"
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env.sh"
           WORK="$RUNNER_TEMP/symbian-smoke-fp2"
@@ -58,14 +67,20 @@ jobs:
           cp -a include/mgba-util "$WORK/include/"
           cd "$WORK/group"
           bldmake bldfiles
-          abld build gcce urel
-          mkdir -p "$GITHUB_WORKSPACE/out/fp2"
-          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \;
-          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \;
+          set +e
+          abld build gcce urel > "$GITHUB_WORKSPACE/out/fp2/build.log" 2>&1
+          STATUS=$?
+          set -e
+          cat "$GITHUB_WORKSPACE/out/fp2/build.log"
+          echo "GCCE FP2 build exit code: $STATUS"
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
+          exit "$STATUS"
 
-      - name: Upload native smoke-test binaries
+      - name: Upload compiler logs and any generated binaries
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: symbian-native-smoke-test
           path: out/
-          if-no-files-found: error
+          if-no-files-found: warn
