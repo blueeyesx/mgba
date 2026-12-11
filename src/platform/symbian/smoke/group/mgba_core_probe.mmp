@@ -2,5 +2,6 @@ TARGET          mgba_core_probe.lib
 TARGETTYPE      lib
 SOURCEPATH      ..\\src
 SOURCE          crc32.c
+SOURCE          common_header_probe.c
 USERINCLUDE     ..\\include
 SYSTEMINCLUDE    \\epoc32\\include
