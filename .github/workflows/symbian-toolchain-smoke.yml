@@ -58,7 +58,14 @@ jobs:
           mkdir -p "$WORK/src" "$WORK/include"
           cp src/util/crc32.c src/platform/symbian/smoke/src/common_header_probe.c "$WORK/src/"
           cp -a include/mgba-util "$WORK/include/"
+          cp src/platform/symbian/VideoScale.h "$WORK/include/"
+          # GnuPoc on Linux does not expand the Windows-style \epoc32 path
+          # reliably in these MMP files. Resolve it to the selected SDK path.
+          for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
+            sed -i "s|^SYSTEMINCLUDE.*|SYSTEMINCLUDE $EPOCROOT/epoc32/include|" "$mmp"
+          done
           cd "$WORK/group"
+          test -f "$EPOCROOT/epoc32/include/e32base.h"
           bldmake bldfiles
           set +e
           abld build gcce urel > "$GITHUB_WORKSPACE/out/fp1/build.log" 2>&1
