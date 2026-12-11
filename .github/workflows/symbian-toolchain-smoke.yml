@@ -43,6 +43,7 @@ jobs:
           abld build gcce urel
           mkdir -p "$GITHUB_WORKSPACE/out/fp1"
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \;
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \;
 
       - name: Compile native S60 3.2 FP2 smoke test (E72)
         shell: bash
@@ -60,6 +61,7 @@ jobs:
           abld build gcce urel
           mkdir -p "$GITHUB_WORKSPACE/out/fp2"
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \;
+          find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \;
 
       - name: Upload native smoke-test binaries
         uses: actions/upload-artifact@v4
