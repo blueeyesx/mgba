@@ -1,0 +1,7 @@
+TARGET          mgba_core_probe.lib
+TARGETTYPE      lib
+UID             0x00000000
+SOURCEPATH      ..\\src
+SOURCE          crc32.c
+USERINCLUDE     ..\\include
+SYSTEMINCLUDE    \\epoc32\\include
