@@ -2,6 +2,12 @@ name: Symbian toolchain smoke test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/symbian-toolchain-smoke.yml'
+      - 'src/platform/symbian/**'
+      - 'include/mgba-util/common.h'
 
 permissions:
   contents: read
