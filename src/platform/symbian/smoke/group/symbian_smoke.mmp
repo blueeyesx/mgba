@@ -2,7 +2,7 @@ TARGET          symbian_smoke.exe
 TARGETTYPE      exe
 UID             0x1000007A 0xE0007A01
 CAPABILITY      NONE
-SOURCEPATH      ../src
+SOURCEPATH      ..\\src
 SOURCE          main.cpp
-SYSTEMINCLUDE   /epoc32/include
+SYSTEMINCLUDE   \\epoc32\\include
 LIBRARY         euser.lib
