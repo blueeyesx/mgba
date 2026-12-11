@@ -22,8 +22,9 @@ jobs:
 
       - name: Fetch Symbian GCCE and SDK toolchain
         run: |
-          git clone --depth 1 https://github.com/manojanasuri16/symbian-s60v3-toolchain.git "$RUNNER_TEMP/symbian-s60v3-toolchain"
+          git clone https://github.com/manojanasuri16/symbian-s60v3-toolchain.git "$RUNNER_TEMP/symbian-s60v3-toolchain"
           cd "$RUNNER_TEMP/symbian-s60v3-toolchain"
+          git checkout 910296281f7c1003e2f7e2ec9595c4d39bef0f73
           sh setup.sh
 
       - name: Compile native S60 3.1 FP1 smoke test (N95)
