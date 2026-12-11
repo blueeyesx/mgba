@@ -32,6 +32,13 @@ jobs:
           cd "$RUNNER_TEMP/symbian-s60v3-toolchain"
           git checkout 910296281f7c1003e2f7e2ec9595c4d39bef0f73
           sh setup.sh
+          # GnuPoc's common wrapper prepends EPOCROOT/epoc32/tools to PATH.
+          # That SDK directory may contain a non-host Perl launcher; force the
+          # real host Perl directories ahead of it for every wrapper invocation.
+          COMMON="$RUNNER_TEMP/symbian-s60v3-toolchain/gnupoc-bin/gnupoc-common.sh"
+          grep -Fq 'export PATH=${EKA2TOOLS}:${EPOCROOT}/epoc32/tools:${PATH}' "$COMMON"
+          sed -i 's#export PATH=${EKA2TOOLS}:${EPOCROOT}/epoc32/tools:${PATH}#export PATH=${EKA2TOOLS}:/usr/bin:/bin:${EPOCROOT}/epoc32/tools:${PATH}#' "$COMMON"
+          grep -n 'export PATH=' "$COMMON"
 
       - name: Compile native S60 3.1 FP1 smoke test (N95)
         continue-on-error: true
@@ -41,16 +48,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out/fp1"
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env-fp1.sh"
-          # The GnuPoc wrapper directory can shadow the host Perl executable.
-          # Put the known system Perl ahead of the SDK wrappers for make/makmake.
           export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
-          # abld's GnuPoc wrapper prepends gnupoc-bin again internally. Ensure
-          # its own PATH lookup resolves the host Perl, not a non-executable stub.
-          ln -sf /usr/bin/perl "$TOOLCHAIN/gnupoc-bin/perl"
-          echo "Perl resolved before build: $(command -v perl)"
-          ls -l "$TOOLCHAIN/gnupoc-bin/perl"
-          test -x "$TOOLCHAIN/gnupoc-bin/perl"
-          test "$("$TOOLCHAIN/gnupoc-bin/perl" -e 'print $]')"
+          hash -r
+          echo "Host Perl resolved before build: $(command -v perl)"
+          type -a perl
+          perl -e 'print "Perl version: $]\\n"'
           WORK="$RUNNER_TEMP/symbian-smoke-fp1"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
@@ -77,13 +79,10 @@ jobs:
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env.sh"
           export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
-          # abld's GnuPoc wrapper prepends gnupoc-bin again internally. Ensure
-          # its own PATH lookup resolves the host Perl, not a non-executable stub.
-          ln -sf /usr/bin/perl "$TOOLCHAIN/gnupoc-bin/perl"
-          echo "Perl resolved before build: $(command -v perl)"
-          ls -l "$TOOLCHAIN/gnupoc-bin/perl"
-          test -x "$TOOLCHAIN/gnupoc-bin/perl"
-          test "$("$TOOLCHAIN/gnupoc-bin/perl" -e 'print $]')"
+          hash -r
+          echo "Host Perl resolved before build: $(command -v perl)"
+          type -a perl
+          perl -e 'print "Perl version: $]\\n"'
           WORK="$RUNNER_TEMP/symbian-smoke-fp2"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
