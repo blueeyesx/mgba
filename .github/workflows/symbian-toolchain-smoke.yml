@@ -34,6 +34,9 @@ jobs:
           . "$TOOLCHAIN/env-fp1.sh"
           WORK="$RUNNER_TEMP/symbian-smoke-fp1"
           cp -a src/platform/symbian/smoke "$WORK"
+          mkdir -p "$WORK/src" "$WORK/include"
+          cp src/util/crc32.c "$WORK/src/"
+          cp -a include/mgba-util "$WORK/include/"
           cd "$WORK/group"
           bldmake bldfiles
           abld build gcce urel
@@ -48,6 +51,9 @@ jobs:
           . "$TOOLCHAIN/env.sh"
           WORK="$RUNNER_TEMP/symbian-smoke-fp2"
           cp -a src/platform/symbian/smoke "$WORK"
+          mkdir -p "$WORK/src" "$WORK/include"
+          cp src/util/crc32.c "$WORK/src/"
+          cp -a include/mgba-util "$WORK/include/"
           cd "$WORK/group"
           bldmake bldfiles
           abld build gcce urel
