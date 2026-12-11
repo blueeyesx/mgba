@@ -4,5 +4,6 @@ UID             0x1000007A 0xE0007A01
 CAPABILITY      NONE
 SOURCEPATH      ..\\src
 SOURCE          main.cpp
+USERINCLUDE     ..\\..
 SYSTEMINCLUDE   \\epoc32\\include
 LIBRARY         euser.lib
