@@ -44,8 +44,13 @@ jobs:
           # The GnuPoc wrapper directory can shadow the host Perl executable.
           # Put the known system Perl ahead of the SDK wrappers for make/makmake.
           export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
-          command -v perl
-          test -x "$(command -v perl)"
+          # abld's GnuPoc wrapper prepends gnupoc-bin again internally. Ensure
+          # its own PATH lookup resolves the host Perl, not a non-executable stub.
+          ln -sf /usr/bin/perl "$TOOLCHAIN/gnupoc-bin/perl"
+          echo "Perl resolved before build: $(command -v perl)"
+          ls -l "$TOOLCHAIN/gnupoc-bin/perl"
+          test -x "$TOOLCHAIN/gnupoc-bin/perl"
+          test "$("$TOOLCHAIN/gnupoc-bin/perl" -e 'print $]')"
           WORK="$RUNNER_TEMP/symbian-smoke-fp1"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
@@ -72,8 +77,13 @@ jobs:
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env.sh"
           export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
-          command -v perl
-          test -x "$(command -v perl)"
+          # abld's GnuPoc wrapper prepends gnupoc-bin again internally. Ensure
+          # its own PATH lookup resolves the host Perl, not a non-executable stub.
+          ln -sf /usr/bin/perl "$TOOLCHAIN/gnupoc-bin/perl"
+          echo "Perl resolved before build: $(command -v perl)"
+          ls -l "$TOOLCHAIN/gnupoc-bin/perl"
+          test -x "$TOOLCHAIN/gnupoc-bin/perl"
+          test "$("$TOOLCHAIN/gnupoc-bin/perl" -e 'print $]')"
           WORK="$RUNNER_TEMP/symbian-smoke-fp2"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
