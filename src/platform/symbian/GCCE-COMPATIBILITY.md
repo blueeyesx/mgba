@@ -82,6 +82,7 @@ frontend integration.
 ## Current status
 
 - Source manifests and the common header have been inspected.
+- The workflow now preserves separate FP1 and FP2 compiler logs and uploads them even when a compile step fails.
 - No GCCE compile result is available yet; the workflow has not been run.
 - No Symbian compatibility implementation or complete core library is
   claimed by this audit.
