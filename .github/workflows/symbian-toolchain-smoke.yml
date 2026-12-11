@@ -35,6 +35,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out/fp1"
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env-fp1.sh"
+          # The GnuPoc wrapper directory can shadow the host Perl executable.
+          # Put the known system Perl ahead of the SDK wrappers for make/makmake.
+          export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
+          command -v perl
+          test -x "$(command -v perl)"
           WORK="$RUNNER_TEMP/symbian-smoke-fp1"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
@@ -60,6 +65,9 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out/fp2"
           TOOLCHAIN="$RUNNER_TEMP/symbian-s60v3-toolchain"
           . "$TOOLCHAIN/env.sh"
+          export PATH="$TOOLCHAIN/csl-gcc/bin:/usr/bin:/bin:$TOOLCHAIN/gnupoc-bin:$PATH"
+          command -v perl
+          test -x "$(command -v perl)"
           WORK="$RUNNER_TEMP/symbian-smoke-fp2"
           cp -a src/platform/symbian/smoke "$WORK"
           mkdir -p "$WORK/src" "$WORK/include"
@@ -76,6 +84,17 @@ jobs:
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
           exit "$STATUS"
+
+      - name: Validate native compiler outputs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          for platform in fp1 fp2; do
+            echo "Checking $platform outputs"
+            test -s "out/$platform/symbian_smoke.exe" || { echo "Missing $platform symbian_smoke.exe"; exit 1; }
+            test -s "out/$platform/mgba_core_probe.lib" || { echo "Missing $platform mgba_core_probe.lib"; exit 1; }
+          done
 
       - name: Upload compiler logs and any generated binaries
         if: always()
