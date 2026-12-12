@@ -85,16 +85,6 @@ jobs:
             echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
             find "$TOOLCHAIN" -type d -name stdapis -print
           fi
-          # The probe compiles mGBA's C sources, which require C99 syntax.
-          # Locate stdapis in the extracted shared CPP_API package.
-          STDAPIS_DIR="$(find "$TOOLCHAIN" -path '*/epoc32/include/stdapis' -print -quit)"
-          if [ -n "$STDAPIS_DIR" ]; then
-            echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
-            cp -a "$STDAPIS_DIR/." "$WORK/include/"
-          else
-            echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
-            find "$TOOLCHAIN" -type d -name stdapis -print
-          fi
           echo "Relevant C headers available to smoke build:"
           find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h -o -name types.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
@@ -108,6 +98,10 @@ jobs:
           set -e
           cat "$GITHUB_WORKSPACE/out/fp1/build.log"
           echo "GCCE FP1 build exit code: $STATUS"
+          if grep -Eiq '(^|[[:space:]])(fatal )?error:' "$GITHUB_WORKSPACE/out/fp1/build.log"; then
+            echo "Compiler errors detected in fp1 build log despite abld exit status $STATUS"
+            STATUS=1
+          fi
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \; || true
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp1/" \; || true
           exit "$STATUS"
@@ -148,8 +142,20 @@ jobs:
               echo "Optional include directory not present: $incdir"
             fi
           done
+          # Locate stdapis in the extracted shared CPP_API package.
+          STDAPIS_DIR="$(find "$TOOLCHAIN" -path '*/epoc32/include/stdapis' -print -quit)"
+          if [ -n "$STDAPIS_DIR" ]; then
+            echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
+            cp -a "$STDAPIS_DIR/." "$WORK/include/"
+          else
+            echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
+            find "$TOOLCHAIN" -type d -name stdapis -print
+          fi
           echo "Relevant C headers available to smoke build:"
-          find "$WORK/include" -maxdepth 2 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \) -print
+          find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name inttypes.h -o -name strings.h -o -name GCCE.h \) -print
+          test -f "$WORK/include/stdint.h" || { echo "Missing stdint.h after SDK header staging"; exit 1; }
+          test -f "$WORK/include/inttypes.h" || { echo "Missing inttypes.h after SDK header staging"; exit 1; }
+          test -f "$WORK/include/strings.h" || { echo "Missing strings.h after SDK header staging"; exit 1; }
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
@@ -161,6 +167,10 @@ jobs:
           set -e
           cat "$GITHUB_WORKSPACE/out/fp2/build.log"
           echo "GCCE FP2 build exit code: $STATUS"
+          if grep -Eiq '(^|[[:space:]])(fatal )?error:' "$GITHUB_WORKSPACE/out/fp2/build.log"; then
+            echo "Compiler errors detected in fp2 build log despite abld exit status $STATUS"
+            STATUS=1
+          fi
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'symbian_smoke.exe' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
           find "$EPOCROOT/epoc32/release/gcce/urel" -iname 'mgba_core_probe.lib' -exec cp '{}' "$GITHUB_WORKSPACE/out/fp2/" \; || true
           exit "$STATUS"
