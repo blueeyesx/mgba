@@ -76,18 +76,27 @@ jobs:
               echo "Optional include directory not present: $incdir"
             fi
           done
-          # stdapis ships in the shared CPP_API package in this toolchain,
-          # not inside the per-platform s60_31/s60_32 EPOCROOT.
-          for sdkroot in "$TOOLCHAIN/CPP_API" "$TOOLCHAIN"; do
-            incdir="$sdkroot/epoc32/include/stdapis"
-            if [ -d "$incdir" ]; then
-              echo "Adding shared Symbian stdapis headers: $incdir"
-              cp -a "$incdir/." "$WORK/include/"
-            fi
-          done
+          # Locate stdapis in the extracted shared CPP_API package.
+          STDAPIS_DIR="$(find "$TOOLCHAIN" -type d -path '*/epoc32/include/stdapis' -print -quit)"
+          if [ -n "$STDAPIS_DIR" ]; then
+            echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
+            cp -a "$STDAPIS_DIR/." "$WORK/include/"
+          else
+            echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
+            find "$TOOLCHAIN" -type d -name stdapis -print
+          fi
           # The probe compiles mGBA's C sources, which require C99 syntax.
+          # Locate stdapis in the extracted shared CPP_API package.
+          STDAPIS_DIR="$(find "$TOOLCHAIN" -type d -path '*/epoc32/include/stdapis' -print -quit)"
+          if [ -n "$STDAPIS_DIR" ]; then
+            echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
+            cp -a "$STDAPIS_DIR/." "$WORK/include/"
+          else
+            echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
+            find "$TOOLCHAIN" -type d -name stdapis -print
+          fi
           echo "Relevant C headers available to smoke build:"
-          find "$WORK/include" -maxdepth 2 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \) -print
+          find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h -o -name types.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
