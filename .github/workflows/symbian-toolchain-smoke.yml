@@ -96,6 +96,14 @@ jobs:
           mkdir -p "$WORK/src" "$WORK/include"
           cp src/util/crc32.c src/platform/symbian/smoke/src/common_header_probe.c "$WORK/src/"
           cp -a include/mgba-util "$WORK/include/"
+          cp -a include/mgba-util "$WORK/group/"
+          cp src/platform/symbian/VideoScale.h "$WORK/include/"
+          # Put SDK headers on USERINCLUDE because GnuPoc rewrites
+          # SYSTEMINCLUDE incorrectly for absolute Linux paths.
+          cp -a "$EPOCROOT/epoc32/include/." "$WORK/include/"
+          for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
+            sed -i '/^SYSTEMINCLUDE/d' "$mmp"
+          done
           cd "$WORK/group"
           bldmake bldfiles
           set +e
