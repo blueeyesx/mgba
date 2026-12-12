@@ -63,6 +63,21 @@ jobs:
           # Put SDK headers on USERINCLUDE because GnuPoc rewrites
           # SYSTEMINCLUDE incorrectly for absolute Linux paths.
           cp -a "$EPOCROOT/epoc32/include/." "$WORK/include/"
+          # GCCE builds use Symbian's libc and compiler-private headers in
+          # addition to the SDK's top-level EPOC32/include directory.
+          for incdir in \
+            "$EPOCROOT/epoc32/include/libc" \
+            "$EPOCROOT/epoc32/include/gcce" \
+            "$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include"; do
+            if [ -d "$incdir" ]; then
+              echo "Adding compiler include directory: $incdir"
+              cp -a "$incdir/." "$WORK/include/"
+            else
+              echo "Optional include directory not present: $incdir"
+            fi
+          done
+          echo "Relevant C headers available to smoke build:"
+          find "$WORK/include" -maxdepth 2 \\( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \\) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
@@ -101,6 +116,21 @@ jobs:
           # Put SDK headers on USERINCLUDE because GnuPoc rewrites
           # SYSTEMINCLUDE incorrectly for absolute Linux paths.
           cp -a "$EPOCROOT/epoc32/include/." "$WORK/include/"
+          # GCCE builds use Symbian's libc and compiler-private headers in
+          # addition to the SDK's top-level EPOC32/include directory.
+          for incdir in \
+            "$EPOCROOT/epoc32/include/libc" \
+            "$EPOCROOT/epoc32/include/gcce" \
+            "$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include"; do
+            if [ -d "$incdir" ]; then
+              echo "Adding compiler include directory: $incdir"
+              cp -a "$incdir/." "$WORK/include/"
+            else
+              echo "Optional include directory not present: $incdir"
+            fi
+          done
+          echo "Relevant C headers available to smoke build:"
+          find "$WORK/include" -maxdepth 2 \\( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \\) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
