@@ -77,7 +77,7 @@ jobs:
             fi
           done
           echo "Relevant C headers available to smoke build:"
-          find "$WORK/include" -maxdepth 2 \\( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \\) -print
+          find "$WORK/include" -maxdepth 2 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
@@ -130,7 +130,7 @@ jobs:
             fi
           done
           echo "Relevant C headers available to smoke build:"
-          find "$WORK/include" -maxdepth 2 \\( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \\) -print
+          find "$WORK/include" -maxdepth 2 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
