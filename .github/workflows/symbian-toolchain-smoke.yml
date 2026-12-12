@@ -142,26 +142,23 @@ jobs:
           cp -a "$EPOCROOT/epoc32/include/." "$WORK/include/"
           # GCCE builds use Symbian's libc and compiler-private headers in
           # addition to the SDK's top-level EPOC32/include directory.
+          # Preserve SDK include trees to avoid overwriting incompatible libc headers.
           for incdir in \
             "$EPOCROOT/epoc32/include/libc" \
             "$EPOCROOT/epoc32/include/gcce" \
             "$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include"; do
             if [ -d "$incdir" ]; then
-              echo "Adding compiler include directory: $incdir"
-              cp -a "$incdir/." "$WORK/include/"
+              echo "Keeping compiler include directory separate: $incdir"
             else
               echo "Optional include directory not present: $incdir"
             fi
           done
-          # Locate stdapis in the extracted shared CPP_API package.
           STDAPIS_DIR="$(find "$TOOLCHAIN" -path '*/epoc32/include/stdapis' -print -quit)"
-          if [ -n "$STDAPIS_DIR" ]; then
-            echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
-            cp -a "$STDAPIS_DIR/." "$WORK/include/"
-          else
+          if [ -z "$STDAPIS_DIR" ]; then
             echo "ERROR: Symbian stdapis headers were not found under $TOOLCHAIN"
-            find "$TOOLCHAIN" -type d -name stdapis -print
+            exit 1
           fi
+          echo "Using shared Symbian stdapis headers: $STDAPIS_DIR"
           echo "Relevant C headers available to smoke build:"
           # Independent direct GCCE compile: do not trust abld's exit code alone.
           CC="$(command -v arm-none-symbianelf-gcc)"
@@ -170,10 +167,7 @@ jobs:
           "$CC" -std=gnu99 -I"$WORK/include" -I"$EPOCROOT/epoc32/include/libc" -I"$EPOCROOT/epoc32/include/gcce" -I"$STDAPIS_DIR" -I"$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include" -I"$WORK/group" -I"$WORK/group/include" -c "$WORK/src/common_header_probe.c" -o "$GITHUB_WORKSPACE/out/fp2/mgba_core_probe.o"
           test -s "$GITHUB_WORKSPACE/out/fp2/mgba_core_probe.o"
 
-          find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name inttypes.h -o -name strings.h -o -name GCCE.h \) -print
-          test -f "$WORK/include/stdint.h" || { echo "Missing stdint.h after SDK header staging"; exit 1; }
-          test -f "$WORK/include/inttypes.h" || { echo "Missing inttypes.h after SDK header staging"; exit 1; }
-          test -f "$WORK/include/strings.h" || { echo "Missing strings.h after SDK header staging"; exit 1; }
+          find "$WORK/include" "$EPOCROOT/epoc32/include/libc" "$EPOCROOT/epoc32/include/gcce" "$STDAPIS_DIR" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name inttypes.h -o -name strings.h -o -name GCCE.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
           done
