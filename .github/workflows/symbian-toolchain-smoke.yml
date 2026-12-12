@@ -77,7 +77,7 @@ jobs:
             fi
           done
           # Locate stdapis in the extracted shared CPP_API package.
-          STDAPIS_DIR="$(find "$TOOLCHAIN" -type d -path '*/epoc32/include/stdapis' -print -quit)"
+          STDAPIS_DIR="$(find "$TOOLCHAIN" -path '*/epoc32/include/stdapis' -print -quit)"
           if [ -n "$STDAPIS_DIR" ]; then
             echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
             cp -a "$STDAPIS_DIR/." "$WORK/include/"
@@ -87,7 +87,7 @@ jobs:
           fi
           # The probe compiles mGBA's C sources, which require C99 syntax.
           # Locate stdapis in the extracted shared CPP_API package.
-          STDAPIS_DIR="$(find "$TOOLCHAIN" -type d -path '*/epoc32/include/stdapis' -print -quit)"
+          STDAPIS_DIR="$(find "$TOOLCHAIN" -path '*/epoc32/include/stdapis' -print -quit)"
           if [ -n "$STDAPIS_DIR" ]; then
             echo "Adding shared Symbian stdapis headers: $STDAPIS_DIR"
             cp -a "$STDAPIS_DIR/." "$WORK/include/"
