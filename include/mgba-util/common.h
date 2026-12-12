@@ -42,6 +42,14 @@ CXX_GUARD_START
 #include <math.h>
 #include <stdarg.h>
 #include <stdbool.h>
+
+/* GCCE 3.4.3's Symbian stdapis may expose stdbool.h without the C99
+ * bool macros. Keep mGBA's C sources usable on the native S60 toolchain. */
+#if defined(__GCCE__) && !defined(__cplusplus) && !defined(bool)
+#define bool _Bool
+#define true 1
+#define false 0
+#endif
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
