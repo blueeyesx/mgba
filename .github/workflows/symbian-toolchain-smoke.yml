@@ -86,6 +86,16 @@ jobs:
             find "$TOOLCHAIN" -type d -name stdapis -print
           fi
           echo "Relevant C headers available to smoke build:"
+          # Prove that GCCE actually compiles mGBA C code. abld may return
+          # success without invoking the compiler when a generated MMP target
+          # is not registered correctly, so this direct object build is an
+          # independent, mandatory check.
+          CC="$(command -v arm-none-symbianelf-gcc)"
+          test -x "$CC"
+          echo "Direct GCCE compiler: $CC"
+          "$CC" -std=gnu99 -I"$WORK/include" -I"$WORK/group" -I"$WORK/group/include" -c "$WORK/src/common_header_probe.c" -o "$GITHUB_WORKSPACE/out/fp1/mgba_core_probe.o"
+          test -s "$GITHUB_WORKSPACE/out/fp1/mgba_core_probe.o"
+
           find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h -o -name types.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
             sed -i '/^SYSTEMINCLUDE/d' "$mmp"
@@ -152,6 +162,13 @@ jobs:
             find "$TOOLCHAIN" -type d -name stdapis -print
           fi
           echo "Relevant C headers available to smoke build:"
+          # Independent direct GCCE compile: do not trust abld's exit code alone.
+          CC="$(command -v arm-none-symbianelf-gcc)"
+          test -x "$CC"
+          echo "Direct GCCE compiler: $CC"
+          "$CC" -std=gnu99 -I"$WORK/include" -I"$WORK/group" -I"$WORK/group/include" -c "$WORK/src/common_header_probe.c" -o "$GITHUB_WORKSPACE/out/fp2/mgba_core_probe.o"
+          test -s "$GITHUB_WORKSPACE/out/fp2/mgba_core_probe.o"
+
           find "$WORK/include" -maxdepth 4 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name inttypes.h -o -name strings.h -o -name GCCE.h \) -print
           test -f "$WORK/include/stdint.h" || { echo "Missing stdint.h after SDK header staging"; exit 1; }
           test -f "$WORK/include/inttypes.h" || { echo "Missing inttypes.h after SDK header staging"; exit 1; }
@@ -183,7 +200,7 @@ jobs:
           for platform in fp1 fp2; do
             echo "Checking $platform outputs"
             test -s "out/$platform/symbian_smoke.exe" || { echo "Missing $platform symbian_smoke.exe"; exit 1; }
-            test -s "out/$platform/mgba_core_probe.lib" || { echo "Missing $platform mgba_core_probe.lib"; exit 1; }
+            test -s "out/$platform/mgba_core_probe.o" || { echo "Missing $platform mgba_core_probe.o"; exit 1; }
           done
 
       - name: Upload compiler logs and any generated binaries
