@@ -67,6 +67,7 @@ jobs:
           # addition to the SDK's top-level EPOC32/include directory.
           for incdir in \
             "$EPOCROOT/epoc32/include/libc" \
+            "$EPOCROOT/epoc32/include/stdapis" \
             "$EPOCROOT/epoc32/include/gcce" \
             "$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include"; do
             if [ -d "$incdir" ]; then
