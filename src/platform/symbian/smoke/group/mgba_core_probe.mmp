@@ -5,3 +5,4 @@ SOURCE          crc32.c
 SOURCE          common_header_probe.c
 USERINCLUDE     ..\\include
 SYSTEMINCLUDE    \\epoc32\\include
+OPTION          GCCE -std=gnu99
