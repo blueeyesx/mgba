@@ -67,7 +67,6 @@ jobs:
           # addition to the SDK's top-level EPOC32/include directory.
           for incdir in \
             "$EPOCROOT/epoc32/include/libc" \
-            "$EPOCROOT/epoc32/include/stdapis" \
             "$EPOCROOT/epoc32/include/gcce" \
             "$TOOLCHAIN/csl-gcc/lib/gcc/arm-none-symbianelf/3.4.3/include"; do
             if [ -d "$incdir" ]; then
@@ -77,6 +76,16 @@ jobs:
               echo "Optional include directory not present: $incdir"
             fi
           done
+          # stdapis ships in the shared CPP_API package in this toolchain,
+          # not inside the per-platform s60_31/s60_32 EPOCROOT.
+          for sdkroot in "$TOOLCHAIN/CPP_API" "$TOOLCHAIN"; do
+            incdir="$sdkroot/epoc32/include/stdapis"
+            if [ -d "$incdir" ]; then
+              echo "Adding shared Symbian stdapis headers: $incdir"
+              cp -a "$incdir/." "$WORK/include/"
+            fi
+          done
+          # The probe compiles mGBA's C sources, which require C99 syntax.
           echo "Relevant C headers available to smoke build:"
           find "$WORK/include" -maxdepth 2 \( -name assert.h -o -name stdint.h -o -name stddef.h -o -name GCCE.h \) -print
           for mmp in "$WORK/group/symbian_smoke.mmp" "$WORK/group/mgba_core_probe.mmp"; do
